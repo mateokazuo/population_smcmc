@@ -51,7 +51,7 @@ def init_mcmc(data, initial_adj=None, t_inv=1, options={}, **kwargs):
     n_swaps = options.get('n_swaps', None)
     n_ladder = options.get('n_ladder', None)
 
-    # Utilities for compatibility with options for Population/Straight MCMC
+    # Utilities for compatibility with options for Population/Ensemble MCMC
     its_global = options.get('its_global', None)
     its_local = options.get('its_local', None)
     if iterations is None:
@@ -125,7 +125,7 @@ def init_mcmc(data, initial_adj=None, t_inv=1, options={}, **kwargs):
     return T_samples, last_adj
 
 @njit
-def straight_local(data, card, samples, random, n_nodes, adj_matrix, ancestor_matrix, cpdag, topo_order, identity_matrix, fan_in_res, num_moves, add_mask, rev_mask, ess, local_scores, current_score, iterations, burnin, t_inv, c, keeps):
+def _local(data, card, samples, random, n_nodes, adj_matrix, ancestor_matrix, cpdag, topo_order, identity_matrix, fan_in_res, num_moves, add_mask, rev_mask, ess, local_scores, current_score, iterations, burnin, t_inv, c, keeps):
     for ite in range(iterations):
         # Propose a new DAG
         n_changes, changed_nodes, cached_new_scores, score_diff, new_adj, new_anc, new_order, p_num_moves, p_add_mask, p_rev_mask = propose_neighbor_njit(data, card, ess, local_scores, n_nodes, fan_in_res, identity_matrix, adj_matrix, ancestor_matrix, topo_order, num_moves, add_mask, rev_mask)
@@ -152,7 +152,7 @@ def straight_local(data, card, samples, random, n_nodes, adj_matrix, ancestor_ma
     return
 
 @njit(parallel=True, cache=True)
-def straight_global(data, card, random_local, n_nodes, adj_matrices, ancestors, cpdags, T_order, identity_matrix, fan_in_res, t_moves, t_add, t_rev, ess, t_local_scores, t_current_scores, iterations, burnin, n_temp, t_ladder):
+def _global(data, card, random_local, n_nodes, adj_matrices, ancestors, cpdags, T_order, identity_matrix, fan_in_res, t_moves, t_add, t_rev, ess, t_local_scores, t_current_scores, iterations, burnin, n_temp, t_ladder):
 
     T_samples = np.zeros((n_temp, n_nodes, n_nodes), dtype=np.float32)
 
@@ -160,7 +160,7 @@ def straight_global(data, card, random_local, n_nodes, adj_matrices, ancestors, 
         if i == burnin+1:
             cpdags[i] = cpdag_njit(adj_matrices[i], T_order[i])
 
-        straight_local(data, card, T_samples[i], random_local[i],\
+        _local(data, card, T_samples[i], random_local[i],\
                     n_nodes, adj_matrices[i], ancestors[i], cpdags[i], T_order[i], identity_matrix, fan_in_res,\
                     t_moves[i], t_add[i], t_rev[i], ess, t_local_scores[i], t_current_scores, iterations, burnin, t_ladder[i], i, True)
         
@@ -169,7 +169,7 @@ def straight_global(data, card, random_local, n_nodes, adj_matrices, ancestors, 
     T_samples /= (iterations-burnin)
     return T_samples, adj_matrices[-1]
 
-def init_straight(data, initial_adj=None, t_ladder=None, options={}):
+def init_(data, initial_adj=None, t_ladder=None, options={}):
 
     # Get arguments
     n_nodes = data.shape[1]
@@ -258,12 +258,12 @@ def init_straight(data, initial_adj=None, t_ladder=None, options={}):
         raise ValueError(f'initial_adj must be 2- or 3-dimensional. (shape={initial_adj.shape})')
 
 
-    T_samples, last_adj = straight_global(data, card, random_local,\
+    T_samples, last_adj = _global(data, card, random_local,\
                                                                           n_nodes, adj_matrices, ancestors, cpdags, T_order, identity_matrix,\
                                                                           fan_in_res, t_moves, t_add, t_rev, ess, t_local_scores, t_current_scores,\
                                                                           iterations, burnin, n_temp, t_ladder)
     args = {
-        'Type': 'Straight',
+        'Type': '',
         'initial_adj': initial_adj,
         't_ladder': t_ladder,
         'n_swaps': n_swaps,
