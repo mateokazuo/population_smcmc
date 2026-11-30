@@ -4,7 +4,7 @@ t0 = time.time()
 
 import numpy as np
 import pandas as pd
-import ed_mcmc as smcmc
+import pop_smcmc as smcmc
 
 from other_utils import generate_random_dag
 from numba import set_num_threads
