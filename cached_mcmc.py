@@ -1,7 +1,7 @@
 import numpy as np
 from smcmc_utils import *
 from mcmc_utils import compute_ancestor_matrix
-from evaluation_framework_procedural_functions import generate_random_dag
+from other_utils import generate_random_dag
 from numba import njit, prange
 from mcmc_output_class import mcmc_output
 
