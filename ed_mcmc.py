@@ -7,7 +7,6 @@ from mcmc_output_class import mcmc_output
 
 @njit(parallel=True, cache=True)
 def loop_mcmc(data, card, random, n_nodes, adj_matrix, ancestor_matrix, cpdag, topo_order, identity_matrix, fan_in_res, num_moves, add_mask, rev_mask, ess, local_scores, current_score, iterations, burnin, t_inv):
-    print('hewwo')
     T_samples = np.zeros((n_nodes, n_nodes), dtype=np.float32)
     for ite in range(iterations):
         # Propose a new DAG
