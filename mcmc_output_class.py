@@ -11,7 +11,7 @@ class mcmc_output:
     def __init__(self, outs, args):
         self.args = args
         self.is_pop = args['Type'] == 'Population'
-        self.is_sgt = args['Type'] == 'Straight'
+        self.is_sgt = args['Type'] == 'Ensemble'
         if self.is_pop:
             self.cpdag_array = None
             self.avg_cpdag = outs[0]
