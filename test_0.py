@@ -4,9 +4,9 @@ t0 = time.time()
 
 import numpy as np
 import pandas as pd
-import cached_mcmc as smcmc
+import ed_mcmc as smcmc
 
-from evaluation_framework_procedural_functions import *
+from other_utils import generate_random_dag
 from numba import set_num_threads
 
 
